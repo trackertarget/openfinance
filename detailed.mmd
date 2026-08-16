@@ -1,0 +1,430 @@
+flowchart TB
+
+%% =========================
+%% ACTORS
+%% =========================
+
+subgraph A[External Ecosystem]
+    Customer[Retail / SME / Corporate Customers]
+    TPP[Licensed TPPs / FinTechs]
+    Regulator[Central Bank / Regulator]
+    Partner[Merchants / Wealth / Insurance Partners]
+end
+
+%% =========================
+%% EXPERIENCE LAYER
+%% =========================
+
+subgraph B[Experience & Access Layer]
+    Mobile[Mobile Banking App]
+    Web[Internet Banking Portal]
+    Corporate[Corporate Banking Portal]
+    DevPortal[Developer Portal]
+    PartnerPortal[Partner Onboarding Portal]
+end
+
+Customer --> Mobile
+Customer --> Web
+Customer --> Corporate
+TPP --> DevPortal
+Partner --> PartnerPortal
+
+%% =========================
+%% TPP ONBOARDING
+%% =========================
+
+subgraph C[TPP & Partner Onboarding Layer]
+    TPPRegistration[TPP Registration]
+    DueDiligence[Due Diligence / KYC / KYB]
+    CertMgmt[Certificate Management]
+    Sandbox[API Sandbox]
+    AppMgmt[Application Registration]
+    ContractMgmt[Commercial & Legal Agreements]
+end
+
+DevPortal --> TPPRegistration
+PartnerPortal --> TPPRegistration
+TPPRegistration --> DueDiligence
+DueDiligence --> CertMgmt
+CertMgmt --> AppMgmt
+AppMgmt --> Sandbox
+DueDiligence --> ContractMgmt
+
+%% =========================
+%% IDENTITY AND CONSENT
+%% =========================
+
+subgraph D[Identity, Authentication & Consent Layer]
+    IAM[Identity & Access Management]
+    CIAM[Customer Identity Access Management]
+    MFA[Multi-Factor Authentication]
+    OIDC[OpenID Connect Provider]
+    Consent[Consent Management Platform]
+    ConsentStore[Consent Repository]
+    ConsentLifecycle[Consent Lifecycle Service]
+    TokenService[Token Service]
+    RecurringConsent[Recurring Consent Management]
+end
+
+Mobile --> CIAM
+Web --> CIAM
+Corporate --> IAM
+
+CIAM --> MFA
+IAM --> MFA
+MFA --> OIDC
+OIDC --> Consent
+Consent --> ConsentLifecycle
+ConsentLifecycle --> ConsentStore
+ConsentLifecycle --> RecurringConsent
+Consent --> TokenService
+
+%% =========================
+%% SECURITY LAYER
+%% =========================
+
+subgraph E[API Security & Trust Layer]
+    MTLS[mTLS]
+    OAuth[OAuth2 Authorization Server]
+    FAPI[FAPI Security Profile]
+    JWT[JWT / JWS / JWE Validation]
+    RateLimit[Rate Limiting & Throttling]
+    WAF[Web Application Firewall]
+    Threat[Threat Protection]
+    Policy[Security Policy Enforcement]
+end
+
+TokenService --> OAuth
+OAuth --> FAPI
+FAPI --> JWT
+CertMgmt --> MTLS
+
+%% =========================
+%% API MANAGEMENT
+%% =========================
+
+subgraph F[Open Finance API Management Layer]
+    APIGW[API Gateway]
+    APIManager[API Management Platform]
+    APICatalog[API Catalog]
+    Versioning[API Versioning]
+    Monetization[API Monetization]
+    SLA[SLA Management]
+    Quota[Quota Management]
+    SchemaValidation[Payload & Schema Validation]
+end
+
+TPP --> WAF
+WAF --> Threat
+Threat --> MTLS
+MTLS --> APIGW
+
+APIGW --> Policy
+Policy --> RateLimit
+RateLimit --> SchemaValidation
+SchemaValidation --> APIManager
+
+APIManager --> APICatalog
+APIManager --> Versioning
+APIManager --> Monetization
+APIManager --> SLA
+APIManager --> Quota
+
+OAuth --> APIGW
+JWT --> APIGW
+ConsentStore --> APIGW
+
+%% =========================
+%% OPEN FINANCE SERVICE LAYER
+%% =========================
+
+subgraph G[Open Finance Services Layer]
+    AccountInfoSvc[Account Information Service]
+    PaymentInitSvc[Payment Initiation Service]
+    BalanceSvc[Balance Service]
+    TransactionSvc[Transaction Service]
+    StandingOrderSvc[Standing Order Service]
+    BeneficiarySvc[Beneficiary Service]
+    CardSvc[Card Service]
+    LoanSvc[Lending Service]
+    WealthSvc[Investment & Wealth Service]
+    InsuranceSvc[Insurance Service]
+    CustomerProfileSvc[Customer Profile Service]
+    NotificationSvc[Notification Service]
+end
+
+APIManager --> AccountInfoSvc
+APIManager --> PaymentInitSvc
+APIManager --> BalanceSvc
+APIManager --> TransactionSvc
+APIManager --> StandingOrderSvc
+APIManager --> BeneficiarySvc
+APIManager --> CardSvc
+APIManager --> LoanSvc
+APIManager --> WealthSvc
+APIManager --> InsuranceSvc
+APIManager --> CustomerProfileSvc
+
+AccountInfoSvc --> NotificationSvc
+PaymentInitSvc --> NotificationSvc
+ConsentLifecycle --> NotificationSvc
+
+%% =========================
+%% DOMAIN API LAYER
+%% =========================
+
+subgraph H[Domain API Layer]
+    AccountsAPI[Accounts API]
+    PaymentsAPI[Payments API]
+    TransactionsAPI[Transactions API]
+    CardsAPI[Cards API]
+    LoansAPI[Loans API]
+    MortgagesAPI[Mortgages API]
+    InvestmentsAPI[Investments API]
+    InsuranceAPI[Insurance API]
+    CustomerAPI[Customer API]
+    PartyAPI[Party API]
+    ProductAPI[Product API]
+end
+
+AccountInfoSvc --> AccountsAPI
+BalanceSvc --> AccountsAPI
+TransactionSvc --> TransactionsAPI
+PaymentInitSvc --> PaymentsAPI
+StandingOrderSvc --> PaymentsAPI
+BeneficiarySvc --> PaymentsAPI
+CardSvc --> CardsAPI
+LoanSvc --> LoansAPI
+LoanSvc --> MortgagesAPI
+WealthSvc --> InvestmentsAPI
+InsuranceSvc --> InsuranceAPI
+CustomerProfileSvc --> CustomerAPI
+CustomerProfileSvc --> PartyAPI
+AccountInfoSvc --> ProductAPI
+
+%% =========================
+%% INTEGRATION LAYER
+%% =========================
+
+subgraph I[Integration & Orchestration Layer]
+    ESB[Enterprise Service Bus / Integration Platform]
+    EventBus[Event Streaming Platform]
+    AdapterLayer[Legacy Adapter Layer]
+    BFF[Backend for Frontend]
+    Workflow[Workflow Orchestration]
+    Canonical[Canonical Data Model]
+    APIOrchestration[API Orchestration]
+end
+
+AccountsAPI --> APIOrchestration
+PaymentsAPI --> APIOrchestration
+TransactionsAPI --> APIOrchestration
+CardsAPI --> APIOrchestration
+LoansAPI --> APIOrchestration
+MortgagesAPI --> APIOrchestration
+InvestmentsAPI --> APIOrchestration
+InsuranceAPI --> APIOrchestration
+CustomerAPI --> APIOrchestration
+
+APIOrchestration --> Canonical
+Canonical --> ESB
+Canonical --> EventBus
+ESB --> AdapterLayer
+APIOrchestration --> Workflow
+BFF --> APIOrchestration
+
+%% =========================
+%% CORE BANKING AND PRODUCT SYSTEMS
+%% =========================
+
+subgraph J[Core Banking & Product Systems]
+    CBS[Core Banking System]
+    CASA[Current / Savings Account System]
+    PaymentHub[Payment Hub]
+    CardSystem[Card Management System]
+    LoanSystem[Loan Origination & Servicing]
+    MortgageSystem[Mortgage Platform]
+    WealthPlatform[Wealth Management Platform]
+    InsurancePlatform[Insurance Platform]
+    CRM[CRM]
+    CIF[Customer Information File]
+end
+
+AdapterLayer --> CBS
+AdapterLayer --> CASA
+AdapterLayer --> PaymentHub
+AdapterLayer --> CardSystem
+AdapterLayer --> LoanSystem
+AdapterLayer --> MortgageSystem
+AdapterLayer --> WealthPlatform
+AdapterLayer --> InsurancePlatform
+AdapterLayer --> CRM
+AdapterLayer --> CIF
+
+%% =========================
+%% PAYMENT RAILS
+%% =========================
+
+subgraph K[Payment Networks & External Rails]
+    DomesticRails[Domestic Payment Rails]
+    Swift[SWIFT]
+    CardNetwork[Visa / Mastercard Networks]
+    ExchangeHouse[Exchange Houses]
+    CorrespondentBank[Correspondent Banks]
+end
+
+PaymentHub --> DomesticRails
+PaymentHub --> Swift
+PaymentHub --> ExchangeHouse
+PaymentHub --> CorrespondentBank
+CardSystem --> CardNetwork
+
+%% =========================
+%% DATA PLATFORM
+%% =========================
+
+subgraph L[Data, Analytics & AI Layer]
+    DataLake[Enterprise Data Lake]
+    DataWarehouse[Data Warehouse]
+    MDM[Master Data Management]
+    Customer360[Customer 360]
+    DataQuality[Data Quality Engine]
+    DataLineage[Data Lineage]
+    Analytics[Analytics Platform]
+    AIModels[AI / ML Models]
+    Reporting[Regulatory & Business Reporting]
+end
+
+EventBus --> DataLake
+CBS --> DataLake
+CRM --> DataLake
+CIF --> MDM
+MDM --> Customer360
+DataLake --> DataWarehouse
+DataWarehouse --> Analytics
+Analytics --> AIModels
+DataLake --> DataQuality
+DataLake --> DataLineage
+DataWarehouse --> Reporting
+
+%% =========================
+%% RISK, FRAUD AND COMPLIANCE
+%% =========================
+
+subgraph M[Risk, Fraud & Compliance Layer]
+    FraudEngine[Fraud Detection Engine]
+    AML[AML Screening]
+    Sanctions[Sanctions Screening]
+    RiskEngine[Credit & Operational Risk Engine]
+    ComplianceRules[Compliance Rules Engine]
+    CaseMgmt[Case Management]
+    RegulatoryReports[Regulatory Reporting]
+end
+
+PaymentsAPI --> FraudEngine
+PaymentInitSvc --> FraudEngine
+CustomerAPI --> AML
+CustomerAPI --> Sanctions
+LoanSvc --> RiskEngine
+MortgageSystem --> RiskEngine
+FraudEngine --> CaseMgmt
+AML --> CaseMgmt
+Sanctions --> CaseMgmt
+ComplianceRules --> RegulatoryReports
+Reporting --> RegulatoryReports
+RegulatoryReports --> Regulator
+
+%% =========================
+%% GOVERNANCE
+%% =========================
+
+subgraph N[Architecture, Data & API Governance]
+    ArchBoard[Architecture Review Board]
+    APIStandards[API Standards]
+    DataGov[Data Governance]
+    Privacy[Privacy Governance]
+    Retention[Data Retention Policy]
+    AuditPolicy[Audit Policy]
+    ChangeMgmt[Change Management]
+    ServiceCatalog[Service Catalog]
+end
+
+APIManager --> APIStandards
+APICatalog --> ServiceCatalog
+DataLake --> DataGov
+ConsentStore --> Privacy
+DataWarehouse --> Retention
+APIGW --> AuditPolicy
+Workflow --> ChangeMgmt
+ArchBoard --> APIStandards
+ArchBoard --> DataGov
+ArchBoard --> Privacy
+
+%% =========================
+%% OBSERVABILITY AND OPERATIONS
+%% =========================
+
+subgraph O[Observability, Operations & Resilience]
+    Logging[Centralized Logging]
+    Metrics[Metrics Collection]
+    Tracing[Distributed Tracing]
+    SIEM[SIEM / Security Monitoring]
+    APM[Application Performance Monitoring]
+    Alerting[Alerting & Incident Management]
+    DR[Disaster Recovery]
+    Backup[Backup & Restore]
+    SRE[SRE / Platform Operations]
+end
+
+APIGW --> Logging
+APIManager --> Metrics
+APIOrchestration --> Tracing
+SecurityOps[Security Events] --> SIEM
+Threat --> SIEM
+FraudEngine --> SIEM
+Metrics --> APM
+APM --> Alerting
+CoreOps[Core System Events] --> Alerting
+CBS --> DR
+DataLake --> Backup
+SRE --> Alerting
+
+%% =========================
+%% DEVSECOPS
+%% =========================
+
+subgraph P[DevSecOps & Delivery Platform]
+    Git[Source Control]
+    CICD[CI/CD Pipeline]
+    SAST[SAST]
+    DAST[DAST]
+    APIContractTest[API Contract Testing]
+    PerfTest[Performance Testing]
+    IaC[Infrastructure as Code]
+    ContainerPlatform[Container Platform]
+    Secrets[Secrets Management]
+end
+
+Git --> CICD
+CICD --> SAST
+CICD --> DAST
+CICD --> APIContractTest
+CICD --> PerfTest
+CICD --> IaC
+IaC --> ContainerPlatform
+Secrets --> ContainerPlatform
+ContainerPlatform --> APIGW
+ContainerPlatform --> APIManager
+ContainerPlatform --> AccountInfoSvc
+ContainerPlatform --> PaymentInitSvc
+
+%% =========================
+%% CROSS-CUTTING FLOWS
+%% =========================
+
+ConsentStore --> DataGov
+AuditPolicy --> Logging
+ComplianceRules --> AuditPolicy
+NotificationSvc --> Mobile
+NotificationSvc --> Web
+NotificationSvc --> Corporate

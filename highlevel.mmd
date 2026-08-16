@@ -1,0 +1,96 @@
+flowchart TB
+
+    Customer[Customers]
+    Fintech[FinTechs / TPPs]
+    Merchant[Merchants]
+    Wealth[Wealth Platforms]
+    Insurance[Insurance Providers]
+
+    Customer --> Channels
+    Fintech --> Portal
+    Merchant --> Portal
+    Wealth --> Portal
+    Insurance --> Portal
+
+    subgraph Experience Layer
+        Channels["Mobile Banking<br/>Internet Banking"]
+        Portal[Developer Portal]
+    end
+
+    subgraph Trust Layer
+        IAM[Identity & Access Management]
+        Consent[Consent Management Platform]
+    end
+
+    Channels --> IAM
+    Portal --> IAM
+    IAM --> Consent
+
+    subgraph Open Finance Platform
+        APIGW[API Gateway]
+        APIManager[API Management]
+        Security[OAuth2 / OIDC / FAPI / mTLS]
+        EventHub[Event Streaming Platform]
+    end
+
+    Consent --> APIGW
+    APIGW --> APIManager
+    APIManager --> Security
+    Security --> EventHub
+
+    subgraph Domain APIs
+        Accounts[Accounts API]
+        Payments[Payments API]
+        Lending[Lending API]
+        Cards[Cards API]
+        Investments[Investment API]
+        InsuranceAPI[Insurance API]
+    end
+
+    EventHub --> Accounts
+    EventHub --> Payments
+    EventHub --> Lending
+    EventHub --> Cards
+    EventHub --> Investments
+    EventHub --> InsuranceAPI
+
+    subgraph Enterprise Services
+        Customer360[Customer 360]
+        Risk[Risk Engine]
+        Fraud[Fraud Detection]
+        Notification[Notification Service]
+    end
+
+    Accounts --> Customer360
+    Payments --> Risk
+    Payments --> Fraud
+    Lending --> Risk
+    Cards --> Fraud
+
+    subgraph Core Systems
+        CBS[Core Banking]
+        CardSys[Card Management]
+        LoanSys[Loan Management]
+        Treasury[Treasury]
+        WealthSys[Wealth Management]
+        InsuranceSys[Insurance Platform]
+    end
+
+    Customer360 --> CBS
+    Cards --> CardSys
+    Lending --> LoanSys
+    Investments --> WealthSys
+    InsuranceAPI --> InsuranceSys
+    Payments --> Treasury
+
+    subgraph Governance & Compliance
+        DataGov[Data Governance]
+        Audit[Audit & Logging]
+        Compliance[Regulatory Compliance]
+        Monitoring[Observability]
+    end
+
+    APIGW --> Audit
+    Security --> Compliance
+    Customer360 --> DataGov
+    EventHub --> Monitoring
